@@ -156,9 +156,13 @@ def recompute_points(samples_path, summary_rows, match=None):
 
 def build(report, skip=(), match=None):
     """skip: table files left out of the digest (their SHA256 stays listed); match: regex on variant/comparison."""
+    if not str(report).strip():
+        raise SystemExit('STOP: empty report path (did the evaluation finish?)')
     report = Path(report).resolve()
     if not report.is_dir():
         raise SystemExit('STOP: report directory not found: ' + str(report))
+    if not report.name.startswith('attempt_') or not ((report/'summary.csv').is_file() or (report/'provenance.json').is_file()):
+        raise SystemExit('STOP: not an evaluation report (attempt_* with summary.csv or provenance.json): ' + str(report))
     parts = report.parts
     namespace = parts[parts.index('runs') + 1] if 'runs' in parts else report.parent.name
     export_id = report.name.removeprefix('attempt_')
