@@ -55,6 +55,11 @@ class ResultsDigestTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_refuses_empty_or_non_report_path(self):
+        for bad in ('', ' ', str(self.report.parent)):
+            with self.assertRaises(SystemExit):
+                digest.build(bad)
+
     def test_skip_and_match_filters(self):
         import re
         _write(self.report/'batch_means.csv', [dict(variant='a', role='final', gamma_db=0., batch_index=0,
