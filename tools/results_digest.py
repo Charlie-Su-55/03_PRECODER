@@ -29,13 +29,23 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 FORMAT = 'results_digest_v1'
+RZF_NORMALIZATION = {  # per-column RZF rescoring, twc_v1_k8_rzf_norm_v1
+    'sum_rate_colnorm', 'min_user_rate_colnorm', 'interference_power_mean_colnorm',
+    'desired_signal_power_mean_colnorm', 'rate_jain_index', 'rate_jain_index_colnorm',
+    'sum_rate_colnorm_minus_fro', 'min_user_rate_colnorm_minus_fro', 'rate_jain_colnorm_minus_fro',
+    'user_power_fraction_max', 'user_power_fraction_min', 'user_power_ratio_max_min',
+    'sum_rate_colnorm_dl10', 'sum_rate_colnorm_dl15', 'sum_rate_colnorm_dl20', 'sum_rate_colnorm_dl30',
+    'sum_rate_a0p003', 'sum_rate_a0p01', 'sum_rate_a0p1', 'sum_rate_a0p3',
+    'sum_rate_colnorm_a0p003', 'sum_rate_colnorm_a0p01', 'sum_rate_colnorm_a0p1',
+    'sum_rate_colnorm_a0p3'}
 PRIORITY = {
     'sum_rate_bps_hz', 'dl_nmse_linear', 'soft_nmse_linear', 'direction_error',
     'interference_power_mean', 'desired_signal_power_mean', 'dl_leakage_penalty',
     'ul_all_nominal_scaled_actual_error_power',
     'ul_nmse_linear', 'gram_error', 'energy_ratio', 'ce_mse',
     'min_user_rate_bps_hz', 'key_energy_fraction', 'pair_coupling', 'low_gamma_sum_rate', 'loss',
-    'true_ul_coupling', 'sum_rate_dl10', 'sum_rate_dl15', 'sum_rate_dl20', 'sum_rate_dl30'}
+    'true_ul_coupling', 'sum_rate_dl10', 'sum_rate_dl15', 'sum_rate_dl20', 'sum_rate_dl30'
+    } | RZF_NORMALIZATION
 KEEP_COLUMNS = ('variant', 'comparison', 'trajectory', 'step', 'CE_total_updates', 'role',
     'scope', 'gamma_db', 'batch_index', 'metric', 'n_samples', 'mean', 'batch_ci95_low', 'batch_ci95_high')
 ID_COLUMNS = {'variant', 'arm', 'role', 'gamma_db', 'sample_index', 'batch_index', 'within_batch'}
