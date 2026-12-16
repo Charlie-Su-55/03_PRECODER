@@ -36,7 +36,7 @@ alpha 网格只是诊断：论文仍然固定 `alpha=0.03`（注意 `K/SNR_dl = 
 
 ## 5. 自检
 
-运行时对每个变体比较两条独立的 Frobenius 代码路径（`final_runtime.sample_metrics` 的 `rate_objective` 与本模块的 `evaluate_sum_rate`）。相对差超过 `1e-3` 直接报错中止；实际最大相对差写进 `provenance.json` 的 `frobenius_cross_check_max_relative_difference`。
+运行时对每个变体比较两条 Frobenius 代码路径（`final_runtime.sample_metrics` 的 `rate_objective` 与本模块的 `evaluate_sum_rate`）。两者在 float32 下本应逐比特相同（同一个 `design_rzf` 解、同样的算子次序），所以**期望值恰好是 0**：这是接线检查，不是数值精度检查。非 0 说明 alpha 或 DL SNR 填错、配对后用错了信道（`hybrid_paired`、`ft_paired` 会重排用户）、预编码器方向接反，或者 `design_rzf` 被改过。相对差超过 `1e-3` 直接报错中止；实际最大相对差写进 `provenance.json` 的 `frobenius_cross_check_max_relative_difference`。
 
 云端 CPU 回归：
 
@@ -69,3 +69,13 @@ python3 -B tools/results_digest.py runs/twc_v1_k8_rzf_norm_v1/reports/attempt_<i
 ## 7. 现在还不能声称什么
 
 本文件写成时，代码已实现并通过云端 CPU 回归，但**没有任何真实环境结果**：既没有 GPU 验收，也没有性能证据。终端回传的摘要在审计完整 CSV 之前一律标注"未审计"。无论结果对 Hybrid 有利与否，全部 gamma 点都要保留；与冻结 FDMA 的比较要写明训练预算不同（Hybrid 累计更新更多）。
+
+## 8. 实测结果（2026-12-16，已审计）
+
+新机 RTX 5090，全量 256 个 batch（1024 个完整 MU），耗时约 6 分钟。报告 `runs/twc_v1_k8_rzf_norm_v1/reports/attempt_eb6668ac1c47`，标量摘要在分支 `results-digest/twc_v1_k8_rzf_norm_v1/eb6668ac1c47`。
+
+两项校验：`frobenius_cross_check_max_relative_difference = 0`；摘要自带的独立重算 1044 个条件全部匹配，`max_relative_mean_difference = 0`。另外把 Frobenius 那一路逐 γ 和已发布的 `twc_v1_k8_extended_eval_v1__5ee320e2360f`、`twc_v1_k8_paired_ft_v1__180e3d7891b1` 摘要对过，`sum_rate_bps_hz` 每个点差值都是 0，确认只换了归一化。
+
+结论：γ ≥ 5 dB 时 Hybrid 仍显著优于 FDMA，幅度缩小。`ft_paired − fdma` 在 Frobenius 下为 −0.31/+0.64/+0.97/+1.03/+1.05/+1.05，逐列下为 −0.63/+0.47/+0.87/+0.96/+0.99/+0.98（γ = 0…25 dB）。固定分组 `hybrid_final` 在 γ = 5 dB 由打平（−0.02，区间跨 0）变为显著落后（−0.25，[−0.31, −0.19]）。等功率后所有方案绝对和速率涨 1.07–1.23（理想 CSI 涨 2.61），upper bound 差距由 1.77 扩到 3.29。最小用户速率绝对值全都下降，但 Hybrid 对 FDMA 的差距由 +0.07 扩到 +0.11，Jain 由"略低于 FDMA"变成"略高于 FDMA"。Frobenius 下每 tone 最强/最弱用户功率比约 3.8–4.0（理想 CSI 8.8）。α = 0.03 在五点网格上两种归一化都是最优。
+
+这些数字写进了论文 v8 新增的 IV-F《Precoder Normalization》小节；正文主结果（test 集、Frobenius）未改动。

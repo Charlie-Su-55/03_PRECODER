@@ -12,8 +12,11 @@ frozen encoder/CE/decoder as before, on the same validation frames with the same
 feedback noise, sounding noise and pilot polarity as the extended evaluation
 (``twc_v1_k8_extended_eval_v1``) and the pairing-aware fine-tune evaluation
 (``twc_v1_k8_paired_ft_v1``). Their ``sum_rate_bps_hz`` must therefore reproduce
-those reports; the run also checks the two independent Frobenius code paths
-against each other and records the worst relative difference.
+those reports; the run also cross-checks the two Frobenius code paths, whose
+difference is expected to be exactly zero (same solve, same operator order), and
+records the worst relative difference. That is a wiring check, not a precision
+check: a nonzero value means a wrong alpha or DL SNR, the wrong channel after
+grouping, or a transposed precoder.
 
 Variants
   fdma_baseline     frozen FDMA with CE nmse65000
